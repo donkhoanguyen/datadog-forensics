@@ -1,0 +1,10 @@
+.comparison-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.comparison-details > div {
+  padding: 0.25rem 0;
+}
+

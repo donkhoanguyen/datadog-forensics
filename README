@@ -1,0 +1,192 @@
+# AI Decision Forensics
+
+**Decision-first observability for AI systems making business-critical decisions**
+
+---
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Project Scope](#project-scope)
+  - [What This Project Is](#what-this-project-is)
+  - [What This Project Is NOT](#what-this-project-is-not)
+- [Core Concept](#core-concept)
+- [Decision Schema](#decision-schema)
+- [Architecture](#architecture)
+- [Key Features (MVP)](#key-features-mvp)
+- [Gentrace Comparison](#gentrace-comparison)
+- [Demo Flow](#demo-flow)
+- [Assumptions](#assumptions)
+- [Guiding Principle](#guiding-principle)
+- [Status](#status)
+
+---
+
+## Overview
+
+Modern AI systems increasingly make **business decisions** such as:
+- Loan approvals
+- Refund denials
+- Fraud blocks
+- Access control
+
+Most observability tools answer:  
+> “What happened inside the AI system?”
+
+**AI Decision Forensics** answers:  
+> **“Why did this business decision happen, can we defend it, and is it changing over time?”**
+
+---
+
+## Project Scope
+
+### What This Project Is
+
+A **decision-forensics framework** for AI systems:
+- Treats **business decisions** (`APPROVE` / `DENY`) as **first-class, structured, replayable objects**
+- Demonstrated using **loan approvals** as example domain
+- Generalizable to any high-stakes AI-driven decision
+
+### What This Project Is NOT
+
+- Not a generic LLM observability platform
+- Not a tracing SDK (e.g., Gentrace)
+- Not “chat with logs”
+- Not an autonomous/self-modifying AI system
+- Not a production-ready compliance tool
+
+---
+
+## Core Concept
+
+**Decision-first observability**
+
+- Traditional: `LLM → logs → traces → dashboards`
+- Decision Forensics: `LLM → decision object → replay → drift analysis`
+
+This approach focuses on **explaining and governing** the business decision, not just debugging model execution.
+
+---
+
+## Decision Schema
+
+Every AI decision must be emitted as structured JSON:
+
+```json
+{
+  "decision_id": "uuid",
+  "outcome": "APPROVE" | "DENY",
+  "policy_version": "loan_policy_v3.2",
+  "prompt_version": "v3.2",
+  "model": "gemini-1.5-pro",
+  "decisive_factors": {
+    "credit_score": 720,
+    "debt_to_income": 0.46
+  },
+  "non_decisive_factors": ["loan_purpose"],
+  "confidence": 0.91,
+  "timestamp": "ISO-8601"
+}
+```
+
+**This structure enables:**
+- Auditability
+- Replay
+- Drift detection
+- Compliance narratives
+
+**Demo Domain:**  
+Loan approvals are used as a high-stakes, compliance-relevant, and easy-to-understand domain. This is for demonstration only—the framework is not limited to loans.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A[User Input]
+    B[Gemini (Vertex AI)]
+    C[Structured Decision Object]
+    D[Decision Store (DB)]
+    E[Datadog Trace (1 trace = 1 decision)]
+    F[Decision Forensics UI]
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+```
+
+**Cloud Products:**
+- **Vertex AI / Gemini** (LLM, structured outputs only)
+- **BigQuery / Postgres** (decision object storage, replay, aggregation)
+- **Datadog** (system of record; 1 trace per decision. Carries `decision_id`, `outcome`, `policy_version`)
+
+---
+
+## Key Features (MVP)
+
+1. **Decision Explorer**
+   - List decisions
+   - Filter by outcome/policy version
+
+2. **Decision Detail**
+   - View decisive/non-decisive factors
+   - Show governing policy & confidence
+
+3. **Replay**
+   - Re-run with earlier prompt/policy versions
+   - Compare results
+
+4. **Decision Reason Drift**
+   - Time series of denial reasons
+   - Detect semantic behavior change over time
+
+---
+
+## Gentrace Comparison
+
+|                    | Gentrace            | AI Decision Forensics          |
+|--------------------|---------------------|-------------------------------|
+| Primary Focus      | Trace-first         | Decision-first                |
+| Goal               | Debug AI execution  | Govern AI decisions           |
+| Audience           | Engineers           | Compliance / risk / product   |
+| Data Type          | Logs and evals      | Structured decision objects   |
+
+Gentrace helps debug AI.  
+Decision Forensics helps organizations **govern and defend** business decisions.
+
+---
+
+## Demo Flow (90 Seconds)
+
+1. Show a denied loan
+2. Show why it was denied (decisive factors)
+3. Replay with older policy (observe if outcome changes)
+4. Show drift/reason chart over time
+5. Open Datadog incident including decision context
+
+---
+
+## Assumptions
+
+- AI systems already make real business decisions
+- Compliance-heavy domains need explanations
+- Enforced structured outputs are viable for demo
+- Datadog is advancing toward semantic observability
+
+---
+
+## Guiding Principle
+
+Build one decision.  
+Explain it perfectly.  
+Prove it can change.
+
+---
+
+## Status
+
+**Hackathon prototype.**  
+Focused on clarity, differentiation, and credibility.
